@@ -27,7 +27,7 @@ export function createRpcSession(engine,{versions=['2024-11-05','2025-03-26','20
     if(q.method==='initialize') {
       negotiated=versions.includes(q.params?.protocolVersion)?q.params.protocolVersion:'2025-06-18';initialized=true;
       if(process.env.DD_MCP_NO_MONITOR!=='1')engine.startMonitoring();
-      result={protocolVersion:negotiated,capabilities:{tools:{}},serverInfo:{name:'darkest-dungeon-agent',version:BUILD.version},instructions:'Use dd_wait_player_turn, then dd_act with its turn_token. If continues_turn is true, continue the same hero with the NEW returned token. Hero sacrifice is a separate irreversible interaction requiring dd_choose_sacrifice and its choice_token. A save snapshot never grants permission to act. Rejected/interrupted/unconfirmed actions are tool errors; inspect the structured reason. Do not retry dispatched or persistently blocked actions.'};
+      result={protocolVersion:negotiated,capabilities:{tools:{}},serverInfo:{name:'darkest-dungeon-agent',version:BUILD.version},instructions:'Use dd_town_observe to read the current save and dd_town_run to preview town plans. For combat turns, use dd_wait_player_turn, then dd_act with its turn_token. If continues_turn is true, continue the same hero with the NEW returned token. Hero sacrifice is a separate irreversible interaction requiring dd_choose_sacrifice and its choice_token. A save snapshot never grants permission to act. Rejected/interrupted/unconfirmed actions are tool errors; inspect the structured reason. Do not retry dispatched or persistently blocked actions.'};
     } else if(q.method==='ping')result={};
     else if(!initialized)return error(q.id,-32002,'Initialize first');
     else if(q.method==='tools/list')result={tools};

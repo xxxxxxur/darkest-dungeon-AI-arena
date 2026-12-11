@@ -1,9 +1,12 @@
+import {townTools,compileTownSteps} from './town-plan.mjs';
+import {readTownState} from './town-state.mjs';
 import {compactState,agentState} from './rules.mjs';
 const str={type:'string'}, integer={type:'integer'};
 const detail={enum:['agent','full']};
 const project=(s,args)=>args.include_raw?compactState(s,true):args.detail==='full'?compactState(s):agentState(s);
 const schema=(properties={},required=[])=>({type:'object',properties,required,additionalProperties:false});
 export const tools=[
+ ...townTools,
  {name:'dd_status',description:'检查游戏进程、MCP配置与校准状态。',inputSchema:schema()},
  {name:'dd_bridge_status',description:'只读探测已注入桥接及游戏主线程响应；不会自动注入，也不会发送技能、鼠标或按键事件。semantic_skill_selection表示按技能ID选择能力，校准状态另见input_calibrated与semantic_selection_calibrated。',inputSchema:schema()},
  {name:'dd_bridge_attach',description:'加载受支持版本的本地桥接DLL并验证游戏主线程响应，恢复本会话曾显式停用的桥接。仅安装与探测，不操作英雄，不更改后端配置。',inputSchema:schema()},
@@ -35,6 +38,8 @@ export async function callTool(engine,name,args,signal) {
  const tool=tools.find(t=>t.name===name);if(!tool)throw Error('Unknown tool '+name);
  validate(args,tool.inputSchema);
  switch(name) {
+   case 'dd_town_observe':return readTownState(engine.config);
+   case 'dd_town_run':return {status:'preview',plan:compileTownSteps(args.steps)};
    case 'dd_status':return engine.doctor();
    case 'dd_bridge_status':return engine.bridge('bridge_probe');
    case 'dd_bridge_attach':return engine.bridge('bridge_attach');
